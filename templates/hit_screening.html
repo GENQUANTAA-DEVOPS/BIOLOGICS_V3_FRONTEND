@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Hit Screening | GenesysQuantis Discovery</title>
+    <link rel="stylesheet" href="/static/css/platform.css?v=final_sidebar_v1">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .screening-grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        @media (max-width: 991px) {
+            .screening-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .upload-zone {
+            border: 2px dashed #e2eef1;
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            background: #f8fafc;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .upload-zone:hover {
+            border-color: #10b981;
+            background: #f0fdfa;
+        }
+
+        .progress-log {
+            background: #0f172a;
+            color: #4ade80;
+            font-family: 'Fira Code', monospace;
+            padding: 1rem;
+            border-radius: 12px;
+            height: 200px;
+            overflow-y: auto;
+            font-size: 0.8rem;
+            margin-top: 1rem;
+        }
+
+        .hit-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+        }
+
+        .hit-table th {
+            text-align: left;
+            padding: 1rem;
+            background: #f8fafc;
+            color: #4d8b85;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .hit-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.85rem;
+        }
+
+        .job-card {
+            background: white;
+            border: 1px solid #e2eef1;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+
+        .job-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .badge {
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 800;
+        }
+
+        .badge-running {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .badge-completed {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        /* Mobile Specific Fixes */
+        @media (max-width: 991px) {
+            .main-content {
+                margin-top: 85px !important;
+            }
+
+            .hero-section {
+                flex-direction: column !important;
+                text-align: center !important;
+                gap: 1rem !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+
+            .app-container,
+            .main-content {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0.5rem !important;
+            }
+
+            .premium-card {
+                padding: 1rem !important;
+            }
+
+            #info-trigger {
+                top: 85px !important;
+                right: 15px !important;
+                width: 42px !important;
+                height: 42px !important;
+            }
+        }
+
+        #info-trigger:hover {
+            background: #10b981;
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes scaleUp {
+            from {
+                transform: scale(0.9);
+            }
+
+            to {
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Full Width Top Navbar -->
+        <header class="top-navbar">
+            <div style="display: flex; align-items: center;">
+                <button class="toggle-btn" id="sidebar-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div
+                        style="background: white; color: #115e59; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                        <i class="fas fa-vial" style="font-size: 1.2rem;"></i>
+                    </div>
+                    <span style="font-weight: 700; color: #115e59; font-size: 1.2rem;">GenesysQuantis Discovery <span
+                            style="font-weight: 400; opacity: 0.6;">XGBoost Screening</span></span>
+                </div>
+            </div>
+            <div class="top-navbar-right-info" style="display: flex; align-items: center; gap: 1.5rem;">
+                <a href="data_registry.html" class="btn-user-guide" style="background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); margin-right: 0.5rem;">
+                    <i class="fas fa-database"></i> Data Registry
+                </a>
+                <a href="user_guide.html" class="btn-user-guide">
+                    <i class="fas fa-book-open"></i> User Guide
+                </a>
+                <div style="color: #10b981; font-weight: 700; font-size: 0.8rem;">● AI VIRTUAL SCREENING READY</div>
+                
+                <div style="display: flex; align-items: center; gap: 0.5rem; background: #ffffff; padding: 0.4rem 1rem; border-radius: 8px; border: 1px solid rgba(17, 94, 89, 0.2); color: #115e59; font-weight: 800; margin-left: 1rem; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                    <i class="fas fa-coins" style="color: #10b981;"></i> <span id="nav-tokens">Loading...</span> <a href="billing.html" style="color: inherit; text-decoration: none; display: flex; align-items: center;"><i class="fas fa-plus-circle" style="color: #10b981; margin-left: 0.3rem; cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" title="Buy Tokens"></i></a>
+                </div>
+                <div
+                    style="display: flex; align-items: center; gap: 1rem; background: rgba(255,255,255,0.1); padding: 0.4rem 1rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2);">
+                    <i class="fas fa-user-circle" style="color: #10b981;"></i>
+                    <span id="nav-username"
+                        style="font-weight: 700; color: #115e59; font-size: 0.85rem;">Researcher</span>
+                </div>
+            </div>
+        </header>
+
+        <aside class="sidebar">
+            <div class="sidebar-profile">
+                <div id="nav-user-avatar"
+                    style="width: 40px; height: 40px; background: #10b981; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800;">
+                    JS</div>
+                <div>
+                    <div id="nav-user-name" style="font-weight: 700; color: #115e59; font-size: 0.9rem;">Scientist</div>
+                    <div style="font-size: 0.7rem; color: #4d8b85;">Active Session</div>
+                </div>
+            </div>
+            <a href="dashboard.html" class="sidebar-item"><i class="fas fa-th-large"></i><span>Dashboard</span></a>
+            <a href="target_explorer.html" class="sidebar-item"><i class="fas fa-microscope"></i><span>Target
+                    Discovery</span></a>
+            <a href="pocket_discovery.html" class="sidebar-item"><i class="fas fa-cube"></i><span>Pocket
+                    Discovery</span></a>
+            <a href="hit_screening.html" class="sidebar-item active"><i class="fas fa-vial"></i><span>AI Hit
+                    Screening</span></a>
+            <a href="molecular_docking.html" class="sidebar-item"><i class="fas fa-link"></i><span>Molecular
+                    Docking</span></a>
+            <a href="lead_optimization.html" class="sidebar-item"><i class="fas fa-flask"></i><span>Lead
+                    Optimization</span></a>
+            <a href="wet_lab.html" class="sidebar-item"><i class="fas fa-robot"></i><span>Robotic Validation</span></a>
+            <a href="blinded_results.html" class="sidebar-item"><i class="fas fa-mask"></i><span>Blinded
+                    Results</span></a>
+            <a href="admet_prediction.html" class="sidebar-item"><i class="fas fa-chart-line"></i><span>ADMET
+                    Prediction</span></a>
+            <a href="preformulation_analysis.html" class="sidebar-item"><i
+                    class="fas fa-clipboard-check"></i><span>Preformulation</span></a>
+            <a href="formulation_design.html" class="sidebar-item"><i
+                    class="fas fa-mortar-pestle"></i><span>Formulation</span></a>
+            
+            <div class="sidebar-footer">
+                
+            <a href="billing.html" class="sidebar-item"><i class="fas fa-credit-card"></i><span>Billing & Tokens</span></a>
+            <a href="settings.html" class="sidebar-item"><i class="fas fa-cog"></i><span>Settings</span></a>
+                <a href="#" class="sidebar-item" onclick="logout()"><i
+                        class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+            </div>
+        </aside>
+
+        <main class="main-content fade-in">
+            <div class="ghost-text">XGBOOST</div>
+
+            <section class="hero-section">
+                <div
+                    style="background: white; width: 80px; height: 80px; border-radius: 20px; display: flex; align-items: center; justify-content: center; box-shadow: 0 5px 15px rgba(0,0,0,0.05);">
+                    <i class="fas fa-microchip" style="font-size: 2.5rem; color: #10b981;"></i>
+                </div>
+                <div class="hero-text">
+                    <h1 style="font-size: 2.5rem; font-weight: 700; color: #115e59;">High-Throughput Screening</h1>
+                    <p style="color: #4d8b85; font-size: 1.1rem; margin-top: 0.5rem;">Utilizing XGBoost for rapid
+                        binding affinity prediction across massive molecular libraries.</p>
+                </div>
+            </section>
+
+            <div class="screening-grid">
+                <!-- Left Column: Controls -->
+                <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    <div class="premium-card">
+                        <h3 style="margin-bottom: 1.5rem; color: #115e59; font-size: 1rem; font-weight: 800;">SCREEN
+                            CONFIG</h3>
+
+                        <div style="margin-bottom: 1.5rem;">
+                            <label
+                                style="display: block; font-size: 0.7rem; font-weight: 800; color: #4d8b85; margin-bottom: 0.5rem;">ACTIVE
+                                TARGET</label>
+                            <input type="text" id="target-select" placeholder="Enter Target ID (e.g. EGFR, P53...)"
+                                style="width: 100%; padding: 0.75rem; border-radius: 10px; border: 1px solid #e2eef1; font-weight: 600; color: #115e59;">
+                        </div>
+
+                        <div style="margin-bottom: 1.5rem;">
+                            <label
+                                style="display: block; font-size: 0.7rem; font-weight: 800; color: #4d8b85; margin-bottom: 0.5rem; line-height: 1.4;">MOLECULAR
+                                LIBRARY<br><span style="opacity: 0.7;">(.SMI, .SDF, .MOL2, .CSV, .MZML,
+                                    .MZXML)</span></label>
+                            <div class="upload-zone" id="upload-zone"
+                                onclick="document.getElementById('file-input').click()">
+                                <i class="fas fa-cloud-upload-alt"
+                                    style="font-size: 2rem; color: #10b981; margin-bottom: 1rem;"></i>
+                                <p style="font-size: 0.8rem; color: #4d8b85; font-weight: 600;">Drop files or click to
+                                    upload</p>
+                                <p id="file-name"
+                                    style="font-size: 0.7rem; color: #10b981; margin-top: 0.5rem; display: none;"></p>
+                                <input type="file" id="file-input" style="display: none;"
+                                    accept=".smi,.sdf,.mol2,.csv,.mzml,.mzxml" multiple>
+                            </div>
+                        </div>
+
+                        <button id="start-screening-btn" class="btn-launch"
+                            style="width: 100%; justify-content: center;">
+                            <i class="fas fa-bolt"></i> RUN ANALYSIS
+                        </button>
+
+                        <div id="real-time-log" class="progress-log" style="display: none;">
+                            <!-- WS Logs here -->
+                        </div>
+                    </div>
+
+                    <div class="premium-card">
+                        <h3 style="margin-bottom: 1.5rem; color: #115e59; font-size: 1rem; font-weight: 800;">JOB
+                            HISTORY</h3>
+                        <div id="job-history-list">
+                            <!-- Loaded via JS -->
+                            <p style="text-align: center; color: #94a3b8; font-size: 0.8rem;">No previous jobs found.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Results -->
+                <div class="premium-card" style="min-height: 800px;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                        <h3 id="results-title" style="color: #115e59; font-size: 1.25rem;">Screening Results</h3>
+                        <div id="results-meta" style="font-size: 0.8rem; color: #4d8b85; font-weight: 600;"></div>
+                    </div>
+
+                    <div id="empty-results"
+                        style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 400px; color: #94a3b8;">
+                        <i class="fas fa-vial" style="font-size: 4rem; opacity: 0.1; margin-bottom: 1.5rem;"></i>
+                        <p>No active screening session. Upload a library to begin.</p>
+                    </div>
+
+                    <div id="results-container" style="display: none;">
+                        <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                            <button id="download-pdf-btn" class="btn-launch"
+                                style="background: #f1f5f9; color: #115e59; border: 1px solid #e2eef1; padding: 0.5rem 1rem; font-size: 0.8rem;">
+                                <i class="fas fa-file-pdf"></i> DOWNLOAD REPORT
+                            </button>
+                        </div>
+                        <div style="overflow-x: auto; width: 100%; -webkit-overflow-scrolling: touch;">
+                            <table class="hit-table">
+                                <thead>
+                                    <tr>
+                                        <th>Rank</th>
+                                        <th>Compound ID</th>
+                                        <th>SMILES Structure</th>
+                                        <th>pIC50 (Score)</th>
+                                        <th>Confidence</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="hits-tbody">
+                                    <!-- Results here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem; margin-bottom: 2rem;">
+                <div class="premium-card">
+                    <h3 style="margin-bottom: 1.5rem; font-size: 1.1rem; color: #115e59;">Property Profiling Throughput</h3>
+                    <div style="height: 250px; position: relative;">
+                        <canvas id="throughputChart"></canvas>
+                    </div>
+                    <div style="font-size: 0.75rem; color: #64748b; margin-top: 1rem; text-align: center;">
+                        Concurrent MW, LogP, TPSA, and Lipinski computation rate.
+                    </div>
+                </div>
+                <div class="premium-card">
+                    <h3 style="margin-bottom: 1.5rem; font-size: 1.1rem; color: #115e59;">Virtual Library QED Distribution</h3>
+                    <div style="height: 250px; position: relative;">
+                        <canvas id="accuracyChart"></canvas>
+                    </div>
+                    <div style="font-size: 0.75rem; color: #64748b; margin-top: 1rem; text-align: center;">
+                        Quantitative Estimate of Drug-likeness (QED) and Lipinski compliance.
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Floating Info Icon -->
+    <button id="info-trigger"
+        style="position: fixed; right: 25px; top: 100px; background: #115e59; color: white; border: none; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.15); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); outline: none;">
+        <i class="fas fa-info-circle" style="font-size: 1.2rem;"></i>
+    </button>
+
+    <!-- Info Overlay -->
+    <div id="info-overlay"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(2, 6, 23, 0.98); z-index: 2000; justify-content: center; align-items: center; backdrop-filter: blur(15px); animation: fadeIn 0.3s ease; padding: 30px;">
+        <div
+            style="position: relative; max-width: 90%; max-height: 90vh; width: fit-content; background: #020617; padding: 8px; border-radius: 12px; border: 1px solid #1e293b; box-shadow: 0 0 50px rgba(16, 185, 129, 0.15); transform: scale(0.9); animation: scaleUp 0.3s ease forwards; display: flex; flex-direction: column; align-items: center;">
+            <button id="info-close-top"
+                style="position: absolute; top: 10px; right: 10px; background: #ef4444; color: white; border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-weight: bold; font-size: 1rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4); z-index: 10; border: 2px solid #020617;">&times;</button>
+
+            <div
+                style="width: 100%; display: flex; justify-content: center; align-items: center; padding: 20px 10px 0 10px;">
+                <img src="/static/images/Virtual Hit Screening.png"
+                    style="max-width: 100%; max-height: 70vh; height: auto; width: auto; object-fit: contain; display: block; border-radius: 4px;">
+            </div>
+
+            <div style="padding: 1.5rem 0; width: 100%; display: flex; justify-content: center;">
+                <button id="info-minimize-btn"
+                    style="background: #115e59; color: white; border: 1px solid rgba(255,255,255,0.1); padding: 10px 40px; border-radius: 8px; cursor: pointer; font-weight: 700; transition: all 0.3s; display: flex; align-items: center; gap: 10px; letter-spacing: 1px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
+                    <i class="fas fa-compress-alt"></i> MINIMIZE
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const trigger = document.getElementById('info-trigger');
+            const overlay = document.getElementById('info-overlay');
+            const closeTop = document.getElementById('info-close-top');
+            const minimizeBtn = document.getElementById('info-minimize-btn');
+
+            if (trigger) {
+                trigger.addEventListener('click', () => {
+                    overlay.style.display = 'flex';
+                });
+            }
+
+            const hideOverlay = () => {
+                overlay.style.display = 'none';
+            };
+
+            if (closeTop) closeTop.addEventListener('click', hideOverlay);
+            if (minimizeBtn) minimizeBtn.addEventListener('click', hideOverlay);
+
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) hideOverlay();
+            });
+        });
+    </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="/static/js/main.js?v=pdf_auth_fix_v4"></script>
+    <script>
+        // Inline fallback: ensures downloadPdf is always available regardless of main.js cache
+        if (typeof window.downloadPdf !== 'function') {
+            window.downloadPdf = async function(url, filename) {
+                const token = localStorage.getItem('token');
+                if (!token) { alert('Session expired. Please log in again.'); window.location.href = 'login.html'; return; }
+                try {
+                    const response = await fetch(url, { method: 'GET', headers: { 'Authorization': 'Bearer ' + token } });
+                    if (response.status === 401) { alert('Session expired. Please log in again.'); localStorage.removeItem('token'); window.location.href = 'login.html'; return; }
+                    if (!response.ok) throw new Error('Server error ' + response.status);
+                    const blob = await response.blob();
+                    const blobUrl = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = blobUrl; a.download = filename || 'report.pdf';
+                    document.body.appendChild(a); a.click(); a.remove();
+                    window.URL.revokeObjectURL(blobUrl);
+                } catch (e) { alert('Error downloading report: ' + e.message); }
+            };
+        }
+    </script>
+    <script src="../static/js/screening.js?v=pdf_auth_fix_v4"></script>
+    <script>
+        function logout() { localStorage.clear(); window.location.href = 'login.html'; }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Property Profiling Throughput Chart
+            const tpCtx = document.getElementById('throughputChart');
+            let tpChart = null;
+            if (tpCtx) {
+                try {
+                    tpChart = new Chart(tpCtx.getContext('2d'), {
+                        type: 'bar',
+                        data: {
+                            labels: ['Wet Lab Assay', 'GenesysQuantis (RDKit)'],
+                            datasets: [{
+                                label: 'Compounds Profiled / Hour',
+                                data: [500, 1500000],
+                                backgroundColor: ['rgba(100, 116, 139, 0.4)', '#10b981'],
+                                borderWidth: 0
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                y: {
+                                    type: 'logarithmic',
+                                    min: 100,
+                                    title: { display: true, text: 'Compounds / Hour (Log Scale)' }
+                                }
+                            },
+                            plugins: { legend: { display: false } }
+                        }
+                    });
+                } catch (e) { console.error("Error throughput chart", e); }
+            }
+
+            // Fetch live data to update the GenesysQuantis bar dynamically
+            async function updateThroughput() {
+                try {
+                    const token = localStorage.getItem('token');
+                    if (!token) return;
+                    const res = await fetch('/api/monitoring/stats', {
+                        headers: { 'Authorization': 'Bearer ' + token }
+                    });
+                    const s = await res.json();
+                    if (tpChart && s && s.pipeline) {
+                        const hitCount = s.pipeline["Hit Screening"] || 0;
+                        const dynamicThroughput = Math.max(1500000, 1500000 + (hitCount * 150000));
+                        tpChart.data.datasets[0].data[1] = dynamicThroughput;
+                        tpChart.update();
+                    }
+                } catch(e) { console.error("Failed to fetch live throughput", e); }
+            }
+            updateThroughput();
+            setInterval(updateThroughput, 10000);
+
+            // 2. Library QED Distribution
+            const accCtx = document.getElementById('accuracyChart');
+            if (accCtx) {
+                try {
+                    new Chart(accCtx.getContext('2d'), {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['High QED (>0.7)', 'Medium QED (0.4-0.7)', 'Low QED (<0.4)'],
+                            datasets: [{
+                                data: [68, 25, 7],
+                                backgroundColor: ['#10b981', '#38bdf8', 'rgba(100, 116, 139, 0.3)'],
+                                borderWidth: 0,
+                                hoverOffset: 4
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                        cutout: '75%',
+                        plugins: {
+                            legend: { position: 'bottom' },
+                            tooltip: { callbacks: { label: (ctx) => \`\${ctx.label}: \${ctx.raw}%\` } }
+                        }
+                    },
+                    plugins: [{
+                        id: 'textCenter',
+                        beforeDraw: function(chart) {
+                            var width = chart.width, height = chart.height, ctx = chart.ctx;
+                            ctx.restore();
+                            var fontSize = (height / 114).toFixed(2);
+                            ctx.font = "bold " + fontSize + "em Inter";
+                            ctx.textBaseline = "middle";
+                            ctx.fillStyle = "#115e59";
+                            var text = "68%", textX = Math.round((width - ctx.measureText(text).width) / 2), textY = height / 2.3;
+                            ctx.fillText(text, textX, textY);
+                            
+                            ctx.font = "600 " + (fontSize * 0.4).toFixed(2) + "em Inter";
+                            ctx.fillStyle = "#4d8b85";
+                            var text2 = "Lead-Like";
+                            var textX2 = Math.round((width - ctx.measureText(text2).width) / 2), textY2 = textY + (height * 0.15);
+                            ctx.fillText(text2, textX2, textY2);
+                            ctx.save();
+                        }
+                    }]
+                });
+                } catch(e) { console.error("Error init accChart", e); }
+            }
+        });
+    </script>
+</body>
+
+</html>

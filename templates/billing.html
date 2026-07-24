@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenesysQuantis Discovery</title>
+    <link rel="stylesheet" href="/static/css/platform.css?v=final_sidebar_v1">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Full Width Top Navbar -->
+        <header class="top-navbar">
+            <div style="display: flex; align-items: center;">
+                <button class="toggle-btn" id="sidebar-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div
+                        style="background: white; color: var(--primary); width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                        <i class="fas fa-dna" style="font-size: 1.2rem;"></i>
+                    </div>
+                    <span style="font-weight: 700; color: var(--primary); font-size: 1.2rem;">GenesysQuantis Discovery <span
+                            style="font-weight: 400; opacity: 0.6;">Dashboard</span></span>
+                </div>
+            </div>
+            <div class="top-navbar-right-info" style="display: flex; align-items: center; gap: 1.5rem;">
+                <a href="data_registry.html" class="btn-user-guide" style="background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); margin-right: 0.5rem;">
+                    <i class="fas fa-database"></i> Data Registry
+                </a>
+                <a href="user_guide.html" class="btn-user-guide">
+                    <i class="fas fa-book-open"></i> User Guide
+                </a>
+                <div
+                    style="color: #10b981; font-weight: 700; font-size: 0.8rem; display: flex; align-items: center; gap: 0.5rem; border-right: 1px solid rgba(16,185,129,0.2); padding-right: 1rem; margin-right: 1rem;">
+                    <span class="status-pulse-small"></span> PLATFORM STATUS: OPTIMAL
+                </div>
+                <div
+                    style="color: #115e59; font-weight: 700; font-size: 0.8rem; font-family: 'Fira Code', monospace; display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-clock" style="opacity: 0.5;"></i> <span id="real-time-clock">00:00:00</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.5rem; background: #ffffff; padding: 0.4rem 1rem; border-radius: 8px; border: 1px solid rgba(17, 94, 89, 0.2); color: #115e59; font-weight: 800; margin-left: 1rem; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                    <i class="fas fa-coins" style="color: #10b981;"></i> <span id="nav-tokens">Loading...</span> <a href="billing.html" style="color: inherit; text-decoration: none; display: flex; align-items: center;"><i class="fas fa-plus-circle" style="color: #10b981; margin-left: 0.3rem; cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" title="Buy Tokens"></i></a>
+                </div>
+                <div
+                    style="display: flex; align-items: center; gap: 1rem; background: rgba(255,255,255,0.1); padding: 0.4rem 1rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2);">
+                    <i class="fas fa-user-circle" style="color: #10b981;"></i>
+                    <span id="nav-username"
+                        style="font-weight: 700; color: #115e59; font-size: 0.85rem;">Researcher</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Sidebar - Robustly Fixed -->
+        <aside class="sidebar">
+            <div class="sidebar-profile">
+                <div id="nav-user-avatar"
+                    style="width: 40px; height: 40px; background: #10b981; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800;">
+                    JS</div>
+                <div>
+                    <div id="nav-user-name" style="font-weight: 700; color: #115e59; font-size: 0.9rem;">Scientist</div>
+                    <div style="font-size: 0.7rem; color: #4d8b85;">Active Session</div>
+                </div>
+            </div>
+            <a href="dashboard.html" class="sidebar-item"><i
+                    class="fas fa-th-large"></i><span>Dashboard</span></a>
+            <a href="target_explorer.html" class="sidebar-item"><i class="fas fa-microscope"></i><span>Target
+                    Discovery</span></a>
+            <a href="pocket_discovery.html" class="sidebar-item"><i class="fas fa-cube"></i><span>Pocket
+                    Discovery</span></a>
+            <a href="hit_screening.html" class="sidebar-item"><i class="fas fa-vial"></i><span>AI Hit
+                    Screening</span></a>
+            <a href="molecular_docking.html" class="sidebar-item"><i class="fas fa-link"></i><span>Molecular
+                    Docking</span></a>
+            <a href="lead_optimization.html" class="sidebar-item"><i class="fas fa-flask"></i><span>Lead
+                    Optimization</span></a>
+            <a href="wet_lab.html" class="sidebar-item"><i class="fas fa-robot"></i><span>Robotic Validation</span></a>
+            <a href="blinded_results.html" class="sidebar-item"><i class="fas fa-mask"></i><span>Blinded
+                    Results</span></a>
+            <a href="admet_prediction.html" class="sidebar-item"><i class="fas fa-chart-line"></i><span>ADMET
+                    Prediction</span></a>
+            <a href="preformulation_analysis.html" class="sidebar-item"><i
+                    class="fas fa-clipboard-check"></i><span>Preformulation</span></a>
+            <a href="formulation_design.html" class="sidebar-item"><i
+                    class="fas fa-mortar-pestle"></i><span>Formulation</span></a>
+            
+            <div class="sidebar-footer">
+                
+            <a href="billing.html" class="sidebar-item active"><i class="fas fa-credit-card"></i><span>Billing & Tokens</span></a>
+            <a href="settings.html" class="sidebar-item"><i class="fas fa-cog"></i><span>Settings</span></a>
+                <a href="#" class="sidebar-item" onclick="logout()"><i
+                        class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+            </div>
+        </aside>
+
+        <main class="main-content fade-in">
+            <div class="content-header">
+                <div>
+                    <h1 style="color: #115e59; font-size: 2rem; font-weight: 800;">Billing & Tokens</h1>
+                    <p style="color: #64748b; font-size: 1rem; margin-top: 0.5rem;">Manage your subscription and purchase additional compute tokens for the platform.</p>
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-top: 3rem; max-width: 900px; margin-left: auto; margin-right: auto;">
+                
+                <!-- Basic Tier -->
+                <div style="background: white; border-radius: 16px; padding: 2.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.02); border: 1px solid rgba(16,185,129,0.15); display: flex; flex-direction: column; transition: transform 0.2s;">
+                    <h3 style="color: #115e59; font-size: 1.5rem; margin-bottom: 0.5rem;">Starter Pack</h3>
+                    <p style="color: #64748b; font-size: 0.95rem; margin-bottom: 1.5rem;">Perfect for individual researchers or small exploratory projects.</p>
+                    <div style="font-size: 3rem; font-weight: 800; color: #10b981; margin-bottom: 2rem; display: flex; align-items: baseline;">
+                        $999 <span style="font-size: 1rem; color: #94a3b8; font-weight: 500; margin-left: 0.5rem;">/ one-time</span>
+                    </div>
+                    <ul style="list-style: none; padding: 0; margin: 0; margin-bottom: 2.5rem; color: #475569; font-size: 1rem; flex-grow: 1;">
+                        <li style="margin-bottom: 1rem; display: flex; align-items: center;"><i class="fas fa-check-circle" style="color: #10b981; margin-right: 0.75rem; font-size: 1.2rem;"></i> <span><strong>100,000</strong> Compute Tokens</span></li>
+                        <li style="margin-bottom: 1rem; display: flex; align-items: center;"><i class="fas fa-check-circle" style="color: #10b981; margin-right: 0.75rem; font-size: 1.2rem;"></i> <span>Access to all basic modules</span></li>
+                        <li style="margin-bottom: 1rem; display: flex; align-items: center;"><i class="fas fa-check-circle" style="color: #10b981; margin-right: 0.75rem; font-size: 1.2rem;"></i> <span>Standard Support</span></li>
+                    </ul>
+                    <button class="btn-primary" style="width: 100%; justify-content: center; padding: 1rem; font-size: 1.1rem; border-radius: 8px;" onclick="initiatePayment('Starter Pack')">Purchase Starter</button>
+                </div>
+
+                <!-- Pro Tier -->
+                <div style="background: white; border-radius: 16px; padding: 2.5rem; box-shadow: 0 20px 40px rgba(16,185,129,0.15); border: 2px solid #10b981; display: flex; flex-direction: column; position: relative; transform: scale(1.02);">
+                    <div style="position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: #10b981; color: white; padding: 0.4rem 1.5rem; border-radius: 20px; font-size: 0.85rem; font-weight: 800; letter-spacing: 1px;">RECOMMENDED</div>
+                    <h3 style="color: #115e59; font-size: 1.5rem; margin-bottom: 0.5rem;">Pro Pack</h3>
+                    <p style="color: #64748b; font-size: 0.95rem; margin-bottom: 1.5rem;">For enterprise labs and heavy computational workloads.</p>
+                    <div style="font-size: 3rem; font-weight: 800; color: #10b981; margin-bottom: 2rem; display: flex; align-items: baseline;">
+                        $4999 <span style="font-size: 1rem; color: #94a3b8; font-weight: 500; margin-left: 0.5rem;">/ one-time</span>
+                    </div>
+                    <ul style="list-style: none; padding: 0; margin: 0; margin-bottom: 2.5rem; color: #475569; font-size: 1rem; flex-grow: 1;">
+                        <li style="margin-bottom: 1rem; display: flex; align-items: center;"><i class="fas fa-check-circle" style="color: #10b981; margin-right: 0.75rem; font-size: 1.2rem;"></i> <span><strong>1,000,000</strong> Compute Tokens</span></li>
+                        <li style="margin-bottom: 1rem; display: flex; align-items: center;"><i class="fas fa-check-circle" style="color: #10b981; margin-right: 0.75rem; font-size: 1.2rem;"></i> <span>Priority Queue Processing</span></li>
+                        <li style="margin-bottom: 1rem; display: flex; align-items: center;"><i class="fas fa-check-circle" style="color: #10b981; margin-right: 0.75rem; font-size: 1.2rem;"></i> <span>24/7 Dedicated Support</span></li>
+                    </ul>
+                    <button class="btn-primary" style="width: 100%; justify-content: center; padding: 1rem; font-size: 1.1rem; border-radius: 8px;" onclick="initiatePayment('Pro Pack')">Purchase Pro</button>
+                </div>
+            </div>
+
+            <div style="max-width: 900px; margin: 4rem auto 2rem auto; background: white; border-radius: 16px; padding: 2.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.02); border: 1px solid rgba(16,185,129,0.15);">
+                <h3 style="color: #115e59; font-size: 1.5rem; margin-bottom: 1rem;"><i class="fas fa-calculator" style="color: #10b981; margin-right: 0.5rem;"></i> Token Usage Guide</h3>
+                <p style="color: #64748b; font-size: 1rem; margin-bottom: 2rem;">Tokens are deducted automatically whenever you run a computational module on the platform. Below is the cost breakdown per module execution:</p>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+                    <div style="display: flex; justify-content: space-between; padding: 1rem; background: #f8fafc; border-radius: 8px; border-left: 4px solid #3b82f6;">
+                        <span style="font-weight: 600; color: #334155;">Target Explorer</span>
+                        <span style="color: #10b981; font-weight: 700;">5 Tokens</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 1rem; background: #f8fafc; border-radius: 8px; border-left: 4px solid #8b5cf6;">
+                        <span style="font-weight: 600; color: #334155;">Pocket Discovery</span>
+                        <span style="color: #10b981; font-weight: 700;">10 Tokens</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 1rem; background: #f8fafc; border-radius: 8px; border-left: 4px solid #ec4899;">
+                        <span style="font-weight: 600; color: #334155;">Hit Screening</span>
+                        <span style="color: #10b981; font-weight: 700;">15 Tokens</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 1rem; background: #f8fafc; border-radius: 8px; border-left: 4px solid #ef4444;">
+                        <span style="font-weight: 600; color: #334155;">Molecular Docking</span>
+                        <span style="color: #10b981; font-weight: 700;">20 Tokens</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 1rem; background: #f8fafc; border-radius: 8px; border-left: 4px solid #f59e0b;">
+                        <span style="font-weight: 600; color: #334155;">ADMET Prediction</span>
+                        <span style="color: #10b981; font-weight: 700;">20 Tokens</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 1rem; background: #f8fafc; border-radius: 8px; border-left: 4px solid #10b981;">
+                        <span style="font-weight: 600; color: #334155;">Lead Optimization</span>
+                        <span style="color: #10b981; font-weight: 700;">25 Tokens</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 1rem; background: #f8fafc; border-radius: 8px; border-left: 4px solid #06b6d4;">
+                        <span style="font-weight: 600; color: #334155;">Formulation Design</span>
+                        <span style="color: #10b981; font-weight: 700;">30 Tokens</span>
+                    </div>
+                </div>
+            </div>
+</main>
+</div>
+<script src="/static/js/main.js"></script>
+<script>
+    const cashfree = Cashfree({
+        mode: "sandbox",
+    });
+
+    async function initiatePayment(packageName) {
+        try {
+            // Get token to fetch backend API securely (assuming token is stored in localStorage)
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('Please login to purchase.');
+                return;
+            }
+
+            const response = await fetch('/api/payments/create-order', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ package_name: packageName })
+            });
+            
+            if (!response.ok) {
+                alert('Failed to create order. Please try again.');
+                return;
+            }
+
+            const data = await response.json();
+            const checkoutOptions = {
+                paymentSessionId: data.payment_session_id,
+                redirectTarget: "_modal",
+            };
+            
+            cashfree.checkout(checkoutOptions).then((result) => {
+                if(result.error){
+                    console.log("User has closed the popup or there is some payment error, Check for Payment Status");
+                    console.log(result.error);
+                }
+                if(result.redirect){
+                    console.log("Payment will be redirected");
+                }
+                if(result.paymentDetails){
+                    console.log("Payment has been completed, Check for Payment Status");
+                    console.log(result.paymentDetails.paymentMessage);
+                    
+                    // Call verify API
+                    verifyPayment(data.order_id, token);
+                }
+            });
+
+        } catch (error) {
+            console.error('Payment Error:', error);
+            alert('An error occurred while initiating payment.');
+        }
+    }
+
+    async function verifyPayment(orderId, token) {
+        try {
+            const response = await fetch('/api/payments/verify', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ order_id: orderId })
+            });
+            
+            const data = await response.json();
+            if (response.ok && data.status === 'SUCCESS') {
+                alert('Payment successful! Tokens added to your account.');
+                window.location.reload();
+            } else {
+                alert('Payment verification failed.');
+            }
+        } catch (error) {
+            console.error('Verify Error:', error);
+            alert('An error occurred during verification.');
+        }
+    }
+</script>
+</body>
+</html>
