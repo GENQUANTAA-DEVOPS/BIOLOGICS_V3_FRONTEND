@@ -1,5 +1,5 @@
 // Main JavaScript file for global interactions
-var API_BASE_URL = 'http://localhost:8000';
+var API_BASE_URL = 'https://biologics-htf4hhd5gphaaeb7.southindia-01.azurewebsites.net';
 
 console.log("Main JS v1.0.5 Loading | API Base:", API_BASE_URL);
 
