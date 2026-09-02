@@ -302,7 +302,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                         console.info(`[3Dmol] Initializing viewer. Container: ${container.offsetWidth}x${container.offsetHeight}`);
                         container.innerHTML = '';
-                        const viewer = _3Dmol.createViewer($(container), { backgroundColor: '#f8fafc' });
+                        const viewer = _3Dmol.createViewer($(container), { backgroundColor: '#f8fafc', preserveDrawingBuffer: true });
+                        window.molViewerInstance = viewer;
                         viewer.addModel(pdbData, "pdb");
                         viewer.setStyle({}, { cartoon: { color: 'spectrum' } });
                         viewer.zoomTo();
@@ -324,7 +325,8 @@ document.addEventListener('DOMContentLoaded', () => {
                                 throw new Error("3D Visualization library not loaded.");
                             }
                             container.innerHTML = '';
-                            const viewer = _3Dmol.createViewer($(container), { backgroundColor: '#f8fafc' });
+                            const viewer = _3Dmol.createViewer($(container), { backgroundColor: '#f8fafc', preserveDrawingBuffer: true });
+                        window.molViewerInstance = viewer;
                             viewer.addModel(cifData, "cif");
                             viewer.setStyle({}, { cartoon: { color: 'spectrum' } });
                             viewer.zoomTo();
@@ -355,7 +357,8 @@ document.addEventListener('DOMContentLoaded', () => {
                             throw new Error("3D Visualization library not loaded.");
                         }
                         container.innerHTML = '';
-                        const viewer = _3Dmol.createViewer($(container), { backgroundColor: '#f8fafc' });
+                        const viewer = _3Dmol.createViewer($(container), { backgroundColor: '#f8fafc', preserveDrawingBuffer: true });
+                        window.molViewerInstance = viewer;
                         const plddtToColor = function(atom) {
                             if (atom.b > 90) return '#0053D6';
                             if (atom.b > 70) return '#65CBF3';
@@ -401,16 +404,28 @@ async function downloadTargetReport(targetId) {
     
     console.log(`[Report] Generating target intelligence for: ${targetId} and redirecting to registry`);
     try {
-        const response = await fetch(`/api/targets/${targetId}/report`, {
-            method: 'GET',
-            headers: {
-                'Authorization': `Bearer ${localStorage.getItem('token')}`
+        let imageData = null;
+        if (window.molViewerInstance) {
+            try {
+                // Get Base64 image from 3Dmol viewer
+                imageData = window.molViewerInstance.pngURI();
+            } catch (err) {
+                console.error("Failed to capture 3D structure image:", err);
             }
+        }
+
+        const response = await fetch(`/api/targets/${targetId}/report`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('token')}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ image_data: imageData })
         });
         
         if (!response.ok) throw new Error("Failed to generate report");
         
-        // Discard blob so it doesn't download
+        // Discard blob so it doesn't download directly (the backend saves it to registry)
         await response.blob();
         
         // Redirect to registry
