@@ -158,6 +158,60 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
         }
 
+        // Helper functions for Multiomics rendering
+        const renderList = (items, key) => {
+            if (!items || items.length === 0) return '<li style="color: #94a3b8;">No data available.</li>';
+            return items.map(i => {
+                const text = i[key] || i.accession || i.sra_id || i.geo_id || i.pride_id || 'Untitled Dataset';
+                return `<li style="margin-bottom: 0.25rem;">${text}</li>`;
+            }).join('');
+        };
+        
+        let multiomicsHtml = `
+            <div style="margin-top: 2rem; background: var(--background-dark); border-radius: 8px; border: 1px solid var(--border-color); overflow: hidden;">
+                <div style="display: flex; overflow-x: auto; border-bottom: 1px solid var(--border-color); background: rgba(0,0,0,0.02);" id="mo-tabs-header">
+                    <button class="mo-tab active" data-target="mo-gen" style="padding: 0.75rem 1rem; border: none; background: transparent; color: var(--primary-color); font-weight: 600; border-bottom: 2px solid var(--primary-color); cursor: pointer;"><i class="fas fa-dna"></i> Genomics</button>
+                    <button class="mo-tab" data-target="mo-path" style="padding: 0.75rem 1rem; border: none; background: transparent; color: var(--text-muted); font-weight: 600; border-bottom: 2px solid transparent; cursor: pointer;"><i class="fas fa-project-diagram"></i> Pathways</button>
+                    <button class="mo-tab" data-target="mo-imm" style="padding: 0.75rem 1rem; border: none; background: transparent; color: var(--text-muted); font-weight: 600; border-bottom: 2px solid transparent; cursor: pointer;"><i class="fas fa-shield-alt"></i> Immunology</button>
+                    <button class="mo-tab" data-target="mo-pro" style="padding: 0.75rem 1rem; border: none; background: transparent; color: var(--text-muted); font-weight: 600; border-bottom: 2px solid transparent; cursor: pointer;"><i class="fas fa-vial"></i> Proteomics</button>
+                    <button class="mo-tab" data-target="mo-clin" style="padding: 0.75rem 1rem; border: none; background: transparent; color: var(--text-muted); font-weight: 600; border-bottom: 2px solid transparent; cursor: pointer;"><i class="fas fa-heartbeat"></i> Clinical</button>
+                </div>
+                
+                <div style="padding: 1rem; max-height: 250px; overflow-y: auto;">
+                    <div id="mo-gen" class="mo-content" style="display: block;">
+                        <h5 style="color: var(--text-main); margin-bottom: 0.5rem;">SRA & GEO Datasets</h5>
+                        <ul style="padding-left: 1.5rem; font-size: 0.85rem; color: #64748b;">
+                            ${renderList(targetData.genomics_datasets, 'title')}
+                        </ul>
+                    </div>
+                    <div id="mo-path" class="mo-content" style="display: none;">
+                        <h5 style="color: var(--text-main); margin-bottom: 0.5rem;">Reactome Pathways</h5>
+                        <ul style="padding-left: 1.5rem; font-size: 0.85rem; color: #64748b;">
+                            ${renderList(targetData.pathways, 'name')}
+                        </ul>
+                    </div>
+                    <div id="mo-imm" class="mo-content" style="display: none;">
+                        <h5 style="color: var(--text-main); margin-bottom: 0.5rem;">IEDB Epitopes</h5>
+                        <ul style="padding-left: 1.5rem; font-size: 0.85rem; color: #64748b;">
+                            ${targetData.epitopes && targetData.epitopes.length > 0 ? targetData.epitopes.map(e => `<li style="margin-bottom: 0.25rem;">[${e.type}] ${e.sequence} (Assay: ${e.assay})</li>`).join('') : '<li style="color: #94a3b8;">No epitopes found.</li>'}
+                        </ul>
+                    </div>
+                    <div id="mo-pro" class="mo-content" style="display: none;">
+                        <h5 style="color: var(--text-main); margin-bottom: 0.5rem;">PRIDE Mass Spec Evidence</h5>
+                        <ul style="padding-left: 1.5rem; font-size: 0.85rem; color: #64748b;">
+                            ${renderList(targetData.proteomics_datasets, 'title')}
+                        </ul>
+                    </div>
+                    <div id="mo-clin" class="mo-content" style="display: none;">
+                        <h5 style="color: var(--text-main); margin-bottom: 0.5rem;">ClinVar Variants</h5>
+                        <ul style="padding-left: 1.5rem; font-size: 0.85rem; color: #64748b;">
+                            ${targetData.clinical_variants && targetData.clinical_variants.length > 0 ? targetData.clinical_variants.map(c => `<li style="margin-bottom: 0.25rem;"><strong>${c.title}</strong> - ${c.clinical_significance}</li>`).join('') : '<li style="color: #94a3b8;">No clinical variants found.</li>'}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        `;
+
         card.innerHTML = `
             <div class="card-header" style="margin-bottom: 0; display: flex; justify-content: space-between; align-items: center;">
                 <div>
@@ -168,13 +222,44 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
             </div>
             <p style="color: var(--text-muted); margin-top: 0.5rem; font-size: 0.95rem;">${targetData.description || 'Protein signature retrieved.'}</p>
-            
-            ${sequenceHtml}
-            ${ppiHtml}
-            ${ligandsHtml}
         `;
 
         resultsContainer.appendChild(card);
+        
+        // Render Multiomics Tabs Below the 3D Viewer Container
+        const moContainer = document.getElementById('multiomics-results');
+        if (moContainer) {
+            moContainer.innerHTML = `
+                ${multiomicsHtml}
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.5rem;">
+                    <div>${sequenceHtml}</div>
+                    <div>${ppiHtml}</div>
+                </div>
+                ${ligandsHtml}
+            `;
+            
+            // Add Event Listeners for Multiomics Tabs
+            const tabs = moContainer.querySelectorAll('.mo-tab');
+            const contents = moContainer.querySelectorAll('.mo-content');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => {
+                        t.classList.remove('active');
+                        t.style.borderBottomColor = 'transparent';
+                        t.style.color = 'var(--text-muted)';
+                    });
+                    tab.classList.add('active');
+                    tab.style.borderBottomColor = 'var(--primary-color)';
+                    tab.style.color = 'var(--primary-color)';
+                    
+                    contents.forEach(c => c.style.display = 'none');
+                    
+                    const targetId = tab.getAttribute('data-target');
+                    moContainer.querySelector('#' + targetId).style.display = 'block';
+                });
+            });
+        }
         
         // Trigger generic 3DMol Rendering Pipeline
         render3DStructure(targetData);
