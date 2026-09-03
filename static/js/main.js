@@ -335,34 +335,7 @@ async function updateDashboardStats() {
     }
 }
 
-async function downloadTargetReport(targetId) {
-    if (!targetId || targetId === 'undefined') {
-        alert("Wait for discovery to complete before generating the report.");
-        return;
-    }
-
-    console.log(`[Global Report] Generating target intelligence for: ${targetId} and redirecting to registry`);
-    try {
-        const response = await fetch(`/api/targets/${targetId}/report`, {
-            method: 'GET',
-            headers: {
-                'Authorization': `Bearer ${localStorage.getItem('token')}`
-            }
-        });
-
-        if (!response.ok) throw new Error("Failed to generate report");
-
-        // Discard the blob so it's not downloaded directly on the user's laptop
-        await response.blob();
-
-        // Redirect to Data Registry
-        window.location.href = 'data_registry.html';
-
-    } catch (e) {
-        console.error(e);
-        alert("Error exporting report: " + e.message);
-    }
-}
+// Removed conflicting downloadTargetReport (now handled in target_explorer.js)
 
 // Global Real-time Clock initialization
 document.addEventListener('DOMContentLoaded', () => {

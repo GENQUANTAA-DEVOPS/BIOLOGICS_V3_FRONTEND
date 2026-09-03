@@ -56,8 +56,9 @@ document.addEventListener('DOMContentLoaded', () => {
             // Show prominent download button in search card
             const btnContainer = document.getElementById('download-btn-container');
             if (btnContainer) {
+                const downloadId = targetData.uniprot_id || targetData._id || targetData.id;
                 btnContainer.innerHTML = `
-                    <button onclick="downloadTargetReport('${targetData.uniprot_id}')" class="btn-launch" style="width: 100%; justify-content: center; background: #0369a1; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); white-space: normal; height: auto; padding: 1rem; text-align: center;">
+                    <button onclick="downloadTargetReport('${downloadId}')" class="btn-launch" style="width: 100%; justify-content: center; background: #0369a1; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); white-space: normal; height: auto; padding: 1rem; text-align: center;">
                         <i class="fas fa-file-pdf"></i> DOWNLOAD ${targetData.name} REPORT
                     </button>
                 `;
@@ -397,7 +398,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 async function downloadTargetReport(targetId) {
-    if (!targetId || targetId === 'undefined') {
+    if (!targetId || targetId === 'undefined' || targetId === 'null') {
         alert("Wait for discovery to complete before generating the report.");
         return;
     }
