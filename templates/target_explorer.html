@@ -299,13 +299,18 @@
                     <div class="premium-card">
                         <h3 style="margin-bottom: 1.5rem; color: #115e59; font-size: 0.9rem; font-weight: 800;">TARGET
                             ACQUISITION</h3>
+                        <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                            <label style="color: #115e59; font-weight: 600; font-size: 0.85rem; display: flex; align-items: center; gap: 0.3rem;">
+                                <i class="fas fa-bullseye"></i> Specific Target Discovery
+                            </label>
+                        </div>
                         <div style="display: flex; gap: 0.75rem; margin-bottom: 1.5rem;">
                             <input type="text" id="target-search-input" placeholder="e.g. EGFR, 5CWZ"
                                 style="flex: 1; padding: 0.75rem; border-radius: 10px; border: 1px solid #e2eef1; font-weight: 600; color: #115e59;">
                             <button id="target-search-btn" class="btn-launch"
                                 style="padding: 0.75rem 1.25rem;">GO</button>
                         </div>
-                        <div
+                        <div id="supported-inputs-hint"
                             style="font-size: 0.75rem; color: #4d8b85; line-height: 1.6; background: #f0fdfa; padding: 1rem; border-radius: 10px; border: 1px solid #ccfbf1;">
                             <strong style="color: #115e59; display: block; margin-bottom: 0.5rem;"><i
                                     class="fas fa-keyboard"></i> SUPPORTED INPUTS:</strong>
@@ -326,23 +331,26 @@
                     </div>
                 </div>
 
-                <!-- Right: 3D Visualization -->
-                <div id="viewer-section" class="premium-card"
-                    style="display: none; height: 700px; flex-direction: column; position: sticky; top: 80px;">
-                    <div
-                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                        <h3
-                            style="color: #115e59; font-size: 0.9rem; font-weight: 800; font-family: 'Fira Code', monospace;">
-                            >>> MOLECULAR_VISUALIZATION_MODULE</h3>
-                        <span class="badge badge-completed">3D_RENDER_ACTIVE</span>
+                <!-- Right: 3D Visualization & Multiomics -->
+                <div style="display: flex; flex-direction: column; gap: 1.5rem; min-width: 0;">
+                    <div id="viewer-section" class="premium-card"
+                        style="display: none; height: 700px; flex-direction: column;">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <h3
+                                style="color: #115e59; font-size: 0.9rem; font-weight: 800; font-family: 'Fira Code', monospace;">
+                                >>> MOLECULAR_VISUALIZATION_MODULE</h3>
+                            <span class="badge badge-completed">3D_RENDER_ACTIVE</span>
+                        </div>
+                        <div id="mol-viewer"
+                            style="flex: 1; position: relative; background: #f8fafc; border-radius: 12px; border: 1px solid #e2eef1; overflow: hidden;">
+                        </div>
                     </div>
-                    <div id="mol-viewer"
-                        style="flex: 1; background: #f8fafc; border-radius: 12px; border: 1px solid #e2eef1; overflow: hidden;">
-                    </div>
+                    
+                    <!-- Multiomics data will render here on the right side -->
+                    <div id="multiomics-results" style="width: 100%;"></div>
                 </div>
             </div>
-            
-            <div id="multiomics-results" style="width: 100%; margin-top: 2.5rem;"></div>
 
             <!-- Analytics Charts for Target Discovery -->
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem; margin-bottom: 2rem;">

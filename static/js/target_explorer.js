@@ -5,19 +5,116 @@ document.addEventListener('DOMContentLoaded', () => {
     const searchInput = document.getElementById('target-search-input');
     const resultsContainer = document.getElementById('target-results');
     const viewerSection = document.getElementById('viewer-section');
+    const modeRadios = document.querySelectorAll('input[name="search-mode"]');
+    const hintBox = document.getElementById('supported-inputs-hint');
+
+    let currentMode = 'target';
+
+    if (modeRadios) {
+        modeRadios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                currentMode = e.target.value;
+                if (currentMode === 'disease') {
+                    searchInput.placeholder = "e.g. Breast Cancer, Malaria...";
+                    if (hintBox) hintBox.style.display = 'none';
+                } else {
+                    searchInput.placeholder = "e.g. EGFR, 5CWZ";
+                    if (hintBox) hintBox.style.display = 'block';
+                }
+            });
+        });
+    }
 
     if (searchBtn) {
         searchBtn.addEventListener('click', () => {
             const query = searchInput.value.trim();
-            if (query) performDiscovery(query);
+            if (query) {
+                if (currentMode === 'disease') {
+                    performDiseaseSearch(query);
+                } else {
+                    performDiscovery(query);
+                }
+            }
         });
 
         searchInput.addEventListener('keypress', (e) => {
             if (e.key === 'Enter') {
                 const query = searchInput.value.trim();
-                if (query) performDiscovery(query);
+                if (query) {
+                    if (currentMode === 'disease') {
+                        performDiseaseSearch(query);
+                    } else {
+                        performDiscovery(query);
+                    }
+                }
             }
         });
+    }
+
+    async function performDiseaseSearch(query) {
+        viewerSection.style.display = 'none';
+        resultsContainer.innerHTML = `
+            <div style="text-align: center; opacity: 0.8; margin-top: 2rem;" class="fade-in">
+                <i class="fas fa-search-plus" style="font-size: 2rem; color: var(--primary-color);"></i>
+                <p style="margin-top: 1rem; font-family: monospace; color: var(--primary-color);">[QUERYING KNOWLEDGE GRAPH] Identifying candidates for ${query}...</p>
+                <div class="scanner-line" style="margin-top:20px; width:200px; margin-left:auto; margin-right:auto;"></div>
+            </div>
+        `;
+
+        const token = localStorage.getItem('token');
+        const headers = { 'Content-Type': 'application/json' };
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/api/targets/search-disease`, {
+                method: 'POST',
+                headers: headers,
+                body: JSON.stringify({ query })
+            });
+
+            if (!response.ok) throw new Error("Search failed.");
+            
+            const targets = await response.json();
+            
+            if (!targets || targets.length === 0) {
+                resultsContainer.innerHTML = `
+                    <div style="padding: 1rem; background: rgba(239, 68, 68, 0.1); border: 1px solid var(--danger); text-align: center; border-radius: 8px;" class="fade-in">
+                        <p style="color: var(--danger); margin: 0;">No candidates found for "${query}".</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Render list
+            let html = `<h4 style="color: var(--primary-color); margin-bottom: 1rem;">Found ${targets.length} Candidate(s)</h4>`;
+            html += `<div style="display: flex; flex-direction: column; gap: 1rem;">`;
+            
+            targets.forEach((t, i) => {
+                const score = t.intelligence_score || 0;
+                const conf = t.evidence_confidence || 'N/A';
+                html += `
+                    <div class="glass-card" style="padding: 1rem; cursor: pointer; border-left: 4px solid ${score > 70 ? 'var(--success)' : '#facc15'};" onclick="document.getElementById('target-search-input').value='${t.uniprot_id || t.name}'; document.querySelector('input[value=\\'target\\']').click(); document.getElementById('target-search-btn').click();">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div>
+                                <h5 style="margin: 0; font-size: 1.1rem; color: var(--text-main);">${i+1}. ${t.name}</h5>
+                                <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">${t.uniprot_id || 'Unknown ID'}</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-size: 1.25rem; font-weight: bold; color: ${score > 70 ? 'var(--success)' : '#facc15'};">${score}/100</div>
+                                <div style="font-size: 0.7rem; color: var(--text-muted);">CONFIDENCE: ${conf}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            
+            resultsContainer.innerHTML = html;
+
+        } catch (error) {
+            console.error(error);
+            resultsContainer.innerHTML = `<div style="color: var(--danger);">${error.message}</div>`;
+        }
     }
 
     async function performDiscovery(uniprotId) {
@@ -80,6 +177,54 @@ document.addEventListener('DOMContentLoaded', () => {
         const card = document.createElement('div');
         card.className = "glass-card card tech-border fade-in";
         card.style.position = 'relative';
+
+        // Intelligence Summary Section
+        let intelligenceHtml = '';
+        if (targetData.intelligence_score !== undefined) {
+            const pos = targetData.explainability?.positive || [];
+            const neg = targetData.explainability?.negative || [];
+            const mis = targetData.explainability?.missing || [];
+            
+            const breakdownHtml = Object.entries(targetData.intelligence_breakdown || {}).map(([key, val]) => `
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                    <span style="color: var(--text-muted); font-size: 0.85rem;">${key}</span>
+                    <span style="font-weight: bold; color: ${val > 70 ? 'var(--success)' : val > 30 ? '#facc15' : '#f87171'};">${val}</span>
+                </div>
+            `).join('');
+
+            intelligenceHtml = `
+                <div style="background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 8px; padding: 1.5rem; margin-top: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: start; border-bottom: 1px solid rgba(16, 185, 129, 0.2); padding-bottom: 1rem; margin-bottom: 1rem;">
+                        <div>
+                            <h4 style="color: var(--success); margin: 0; font-size: 1.2rem;">TARGET INTELLIGENCE</h4>
+                            <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">Evidence Confidence: <strong style="color: var(--text-main);">${targetData.evidence_confidence || 'N/A'}</strong></div>
+                            <div style="font-size: 0.85rem; color: var(--text-muted);">Data Completeness: <strong style="color: var(--text-main);">${targetData.data_completeness || 0}%</strong></div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 2rem; font-weight: 800; color: ${targetData.intelligence_score > 70 ? 'var(--success)' : targetData.intelligence_score > 40 ? '#facc15' : '#f87171'};">${targetData.intelligence_score} <span style="font-size: 1rem; color: var(--text-muted); font-weight: normal;">/ 100</span></div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">OVERALL SCORE</div>
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                        <div>
+                            <h5 style="color: var(--text-main); margin-bottom: 0.5rem; font-size: 0.9rem;">EVIDENCE BREAKDOWN</h5>
+                            <div style="background: var(--background-dark); padding: 1rem; border-radius: 6px; border: 1px solid var(--border-color);">
+                                ${breakdownHtml || '<div style="color: var(--text-muted); font-size: 0.85rem;">No features calculated</div>'}
+                            </div>
+                        </div>
+                        <div>
+                            <h5 style="color: var(--text-main); margin-bottom: 0.5rem; font-size: 0.9rem;">EXPLAINABILITY</h5>
+                            <ul style="padding-left: 1.25rem; font-size: 0.85rem; color: #64748b; margin-bottom: 0;">
+                                ${pos.map(p => `<li style="color: var(--success); margin-bottom: 0.25rem;">+ ${p}</li>`).join('')}
+                                ${neg.map(n => `<li style="color: #facc15; margin-bottom: 0.25rem;">- ${n}</li>`).join('')}
+                                ${mis.map(m => `<li style="color: var(--text-muted); margin-bottom: 0.25rem;">○ ${m}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
 
         // Genomic Profile Section
         let sequenceHtml = '';
@@ -223,6 +368,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
             </div>
             <p style="color: var(--text-muted); margin-top: 0.5rem; font-size: 0.95rem;">${targetData.description || 'Protein signature retrieved.'}</p>
+            ${intelligenceHtml}
         `;
 
         resultsContainer.appendChild(card);
@@ -315,7 +461,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         structureLoaded = true;
                         if (titleHeader) titleHeader.innerText = `>>> MOLECULAR_VISUALIZATION_MODULE [${pid}]`;
                         console.info(`Successfully loaded PDB: ${pid}`);
-                        setTimeout(() => viewerSection.scrollIntoView({ behavior: 'smooth' }), 200);
                         return;
                     } else {
                         // Fallback to CIF format
@@ -338,7 +483,6 @@ document.addEventListener('DOMContentLoaded', () => {
                             structureLoaded = true;
                             if (titleHeader) titleHeader.innerText = `>>> MOLECULAR_VISUALIZATION_MODULE [${pid} (CIF)]`;
                             console.info(`Successfully loaded CIF: ${pid}`);
-                            setTimeout(() => viewerSection.scrollIntoView({ behavior: 'smooth' }), 200);
                             return;
                         }
                     }
@@ -375,7 +519,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         setTimeout(() => { viewer.resize(); viewer.zoomTo(); viewer.center({}); }, 500);
                         structureLoaded = true;
                         if (titleHeader) titleHeader.innerText = `>>> MOLECULAR_VISUALIZATION_MODULE [ALPHAFOLD]`;
-                        setTimeout(() => viewerSection.scrollIntoView({ behavior: 'smooth' }), 200);
                     }
                 } catch (e) {
                     console.error("AlphaFold load failed:", e);
@@ -415,7 +558,7 @@ async function downloadTargetReport(targetId) {
             }
         }
 
-        const response = await fetch(`/api/targets/${targetId}/report`, {
+        const response = await fetch(`${API_BASE_URL}/api/targets/${targetId}/report`, {
             method: 'POST',
             headers: {
                 'Authorization': `Bearer ${localStorage.getItem('token')}`,
